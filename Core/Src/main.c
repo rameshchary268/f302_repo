@@ -18,6 +18,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include <stdio.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -56,6 +57,13 @@ static void MX_USART2_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+/* Retarget printf to UART */
+int _write(int file, char *ptr, int len)
+{
+    HAL_UART_Transmit(&huart2, (uint8_t *)ptr, len, 100);
+    return len;
+}
 
 /* USER CODE END 0 */
 
@@ -101,7 +109,18 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
-    HAL_Delay(2000);  // 1 second delay 
+    
+    /* Print LED status for debugging */
+    if (HAL_GPIO_ReadPin(LD2_GPIO_Port, LD2_Pin) == GPIO_PIN_SET)
+    {
+        printf("LED is ON\r\n");
+    }
+    else
+    {
+        printf("LED is OFF\r\n");
+    }
+    
+    HAL_Delay(2000);  // 2 second delay 
   }
   /* USER CODE END 3 */
 }
